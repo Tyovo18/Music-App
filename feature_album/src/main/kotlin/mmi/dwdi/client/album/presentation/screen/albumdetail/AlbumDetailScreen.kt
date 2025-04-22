@@ -1,0 +1,142 @@
+package mmi.dwdi.client.album.presentation.screen.albumdetail
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ElevatedSuggestionChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import mmi.dwdi.client.album.R
+import mmi.dwdi.client.album.presentation.res.Dimen
+import mmi.dwdi.client.album.presentation.res.PlaceholderImage
+import mmi.dwdi.client.album.presentation.res.ProgressIndicator
+import mmi.dwdi.client.album.presentation.screen.albumdetail.AlbumDetailViewModel.UiState
+import mmi.dwdi.client.album.presentation.screen.albumdetail.AlbumDetailViewModel.UiState.Content
+import mmi.dwdi.client.album.presentation.screen.albumdetail.AlbumDetailViewModel.UiState.Error
+import mmi.dwdi.client.album.presentation.screen.albumdetail.AlbumDetailViewModel.UiState.Loading
+import mmi.dwdi.client.album.presentation.util.TimeUtil
+import mmi.dwdi.domain.album.model.Tag
+import mmi.dwdi.domain.album.model.Track
+
+@Composable
+internal fun AlbumDetailScreen(
+    viewModel: AlbumDetailViewModel = hiltViewModel(),
+) {
+    val uiState: UiState by viewModel.uiStateFlow.collectAsStateWithLifecycle()
+
+    Scaffold { innerPadding ->
+        uiState.let {
+            when (it) {
+                Error -> {
+                    //TODO: display error content
+                }
+
+                Loading -> ProgressIndicator(modifier = Modifier.padding(innerPadding))
+                is Content -> PhotoDetails(modifier = Modifier.padding(innerPadding), it)
+            }
+        }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.onEnter()
+    }
+}
+
+@Composable
+private fun PhotoDetails(
+    modifier: Modifier = Modifier,
+    content: Content
+) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState()),
+
+        ) {
+        ElevatedCard(
+            modifier = Modifier
+                .padding(Dimen.spaceM)
+                .wrapContentSize()
+                .size(320.dp)
+                .align(CenterHorizontally),
+        ) {
+            PlaceholderImage(
+                url = content.coverImageUrl,
+                contentDescription = stringResource(id = R.string.album_cover_content_description),
+                modifier = Modifier
+                    .fillMaxWidth(),
+            )
+        }
+        Spacer(modifier = Modifier.height(Dimen.spaceL))
+        Text(text = content.albumName, style = MaterialTheme.typography.titleLarge)
+        Text(text = content.artistName, style = MaterialTheme.typography.titleMedium)
+        Spacer(modifier = Modifier.height(Dimen.spaceL))
+
+        if (content.tags?.isNotEmpty() == true) {
+            Tags(content.tags)
+            Spacer(modifier = Modifier.height(Dimen.spaceL))
+        }
+
+        if (content.tracks?.isNotEmpty() == true) {
+            Text(text = stringResource(id = R.string.tracks), style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(Dimen.spaceS))
+            Tracks(content.tracks)
+        }
+    }
+}
+
+@Composable
+private fun Tags(tags: List<Tag>?) {
+    FlowRow {
+        tags?.forEach {
+            ElevatedSuggestionChip(
+                label = { Text(it.name) },
+                onClick = { },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun Tracks(tracks: List<Track>?) {
+    tracks?.forEach {
+        Track(it)
+    }
+}
+
+@Composable
+internal fun Track(track: Track) {
+    Row {
+        Icon(Icons.Outlined.Star, null)
+        Spacer(modifier = Modifier.width(Dimen.spaceS))
+
+        var text = track.name
+
+        track.duration?.let {
+            text += " ${TimeUtil.formatTime(it)}"
+        }
+
+        Text(text = text)
+    }
+}
