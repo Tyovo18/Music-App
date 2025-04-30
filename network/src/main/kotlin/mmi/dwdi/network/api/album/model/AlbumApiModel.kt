@@ -12,6 +12,7 @@ data class AlbumApiModel(
     @SerialName("image") val images: List<ImageApiModel>? = null,
     @SerialName("tracks") val tracks: TrackListApiModel? = null,
     @SerialName("tags") val tags: TagListApiModel? = null,
+    @SerialName("fav") val fav: Boolean,
 )
 
 fun AlbumApiModel.toDomainModel(): Album {
@@ -26,5 +27,7 @@ fun AlbumApiModel.toDomainModel(): Album {
         images = images ?: listOf(),
         tracks = this.tracks?.track?.map { it.toDomainModel() },
         tags = this.tags?.tag?.map { it.toDomainModel() },
+        fav = this.fav,
+
     )
 }
