@@ -19,6 +19,6 @@ interface AlbumRetrofitService {
         @Query("artist") artistName: String,
         @Query("album") albumName: String,
         @Query("mbid") mbId: String?,
-        @Query("fav") fav: Boolean,
+
     ): ApiResult<GetAlbumInfoResponse>
 }

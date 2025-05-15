@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import mmi.dwdi.database.album.model.AlbumEntityModel
 
 @Dao
@@ -17,4 +18,13 @@ interface AlbumDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAlbums(albums: List<AlbumEntityModel>)
+
+    @Query(" UPDATE albums SET fav = :fav WHERE artist = :artistName AND name = :albumName AND (:mbId IS NULL OR mbId = :mbId)")
+    suspend fun updateAlbumFav(
+        artistName: String,
+        albumName: String,
+        mbId: String?,
+        fav: Boolean
+    )
+
 }

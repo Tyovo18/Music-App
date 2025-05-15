@@ -9,7 +9,7 @@ data class Album(
     val images: List<Image> = emptyList(),
     val tracks: List<Track>? = null,
     val tags: List<Tag>? = null,
-    val fav: Boolean,
+    val fav: Boolean = false,
 ) {
 
     val id: String = "$artist - $name"
