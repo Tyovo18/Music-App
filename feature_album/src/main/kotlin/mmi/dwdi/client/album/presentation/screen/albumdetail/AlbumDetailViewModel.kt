@@ -36,7 +36,7 @@ internal class AlbumDetailViewModel @Inject constructor(
 
     private fun getAlbum(args: AlbumRoute.Detail) {
         viewModelScope.launch {
-            getAlbumUseCase(args.artistName, args.albumName, args.mbId)
+            getAlbumUseCase(args.artistName, args.albumName, args.mbId, fav = false)
                 .onSuccess { album ->
                     _uiStateFlow.value = UiState.Content(
                         artistName = album.artist,
