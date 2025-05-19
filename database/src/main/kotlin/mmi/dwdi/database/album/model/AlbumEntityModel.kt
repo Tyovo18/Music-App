@@ -21,6 +21,8 @@ data class AlbumEntityModel(
     val images: List<ImageEntityModel> = listOf(),
     val tracks: List<TrackEntityModel>?,
     val tags: List<TagEntityModel>?,
+    val fav: Boolean,
+
 )
 
 fun AlbumEntityModel.toDomainModel() =
@@ -31,6 +33,7 @@ fun AlbumEntityModel.toDomainModel() =
         this.images.mapNotNull { it.toDomainModel() },
         this.tracks?.map { it.toDomainModel() },
         this.tags?.map { it.toDomainModel() },
+        this.fav,
     )
 
 fun Album.toEntityModel() = AlbumEntityModel(
@@ -40,6 +43,7 @@ fun Album.toEntityModel() = AlbumEntityModel(
     images = this.images.mapNotNull { it.toEntityModel() },
     tracks = this.tracks?.map { it.toEntityModel() },
     tags = this.tags?.map { it.toEntityModel() },
+    fav = this.fav,
 )
 
 internal class AlbumImageEntityTypeConverter {

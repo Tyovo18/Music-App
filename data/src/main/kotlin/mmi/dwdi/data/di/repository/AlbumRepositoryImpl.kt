@@ -53,6 +53,7 @@ internal class AlbumRepositoryImpl @Inject constructor(
         artistName: String,
         albumName: String,
         mbId: String?,
+        fav: Boolean,
     ): Result<Album> =
         when (val apiResult = albumRetrofitService.getAlbumInfoAsync(artistName, albumName, mbId)) {
             is ApiResult.Success -> {
@@ -72,10 +73,26 @@ internal class AlbumRepositoryImpl @Inject constructor(
                 Timber.e(apiResult.throwable)
 
                 val album = albumDao
-                    .getAlbum(artistName, albumName, mbId)
+                    .getAlbum(artistName, albumName, mbId, fav)
                     .toDomainModel()
 
                 Result.success(album)
             }
         }
+
+    override suspend fun updateAlbumFav(
+        artistName: String,
+        albumName: String,
+        mbId: String?,
+        fav: Boolean
+    ): Result<Unit> =
+        try {
+            albumDao.updateAlbumFav(artistName, albumName, mbId, fav)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Timber.e(e)
+            Result.failure(e)
+        }
+
+
 }
