@@ -3,4 +3,6 @@ jobs:
   test:
     runs-on: android-36-jdk21
     steps:
-      - run: echo All Good
+      - uses : actions/checkout@v4
+      - name : build
+        run: ./gradlew assembleDebug
