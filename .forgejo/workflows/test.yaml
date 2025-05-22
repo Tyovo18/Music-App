@@ -1,0 +1,6 @@
+on: [push]
+jobs:
+  test:
+    runs-on: android-36-jdk21
+    steps:
+      - run: echo All Good
