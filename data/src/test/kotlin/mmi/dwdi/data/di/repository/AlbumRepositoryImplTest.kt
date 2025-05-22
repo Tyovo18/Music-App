@@ -35,6 +35,11 @@ internal class AlbumRepositoryImplTest {
 
         assertEquals(2, fakeAlbumDao.fakeAlbums.size)
     }
+
+    @Test
+    fun testGetAlbumSuccess() = runTest {
+
+    }
 }
 
 // --- NETWORK ---
