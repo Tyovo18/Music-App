@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import mmi.dwdi.client.album.domain.usecase.GetAlbumUseCase
+import mmi.dwdi.client.album.domain.usecase.SetAlbumFavoriteUseCase
 import mmi.dwdi.client.album.presentation.navigation.AlbumRoute
 import mmi.dwdi.domain.album.model.Tag
 import mmi.dwdi.domain.album.model.Track
@@ -18,7 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 internal class AlbumDetailViewModel @Inject constructor(
     private val getAlbumUseCase: GetAlbumUseCase,
-    // TODO: declare favorite album usecase
+    private val setAlbumFavoriteUseCase: SetAlbumFavoriteUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -45,7 +46,7 @@ internal class AlbumDetailViewModel @Inject constructor(
                         coverImageUrl = album.getDefaultImageUrl() ?: "",
                         tracks = album.tracks,
                         tags = album.tags,
-                        isFavorite = false, // TODO: get favorite status from domain model
+                        isFavorite = album.fav,
                     )
                 }.onFailure {
                     _uiStateFlow.value = UiState.Error
@@ -56,15 +57,15 @@ internal class AlbumDetailViewModel @Inject constructor(
     fun onClickFavorite() {
         viewModelScope.launch {
             val uiState = _uiStateFlow.value as? UiState.Content ?: return@launch
-            val isFavorite = if (uiState.isFavorite) {
-                // TODO: remove favorite album with usecase
-                false
-            } else {
-                // TODO: add favorite album with usecase
-                true
-            }
+            val isFavorite = !uiState.isFavorite
+            setAlbumFavoriteUseCase(
+                artistName = args.artistName,
+                albumName = args.albumName,
+                mbId = args.mbId,
+                fav = isFavorite,
+            )
             _uiStateFlow.value = uiState.copy(
-                isFavorite = isFavorite
+                isFavorite = isFavorite,
             )
         }
     }
