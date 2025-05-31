@@ -61,7 +61,15 @@ internal class AlbumRepositoryImpl @Inject constructor(
                     .album
                     .toDomainModel()
 
-                Result.success(album)
+                try {
+                    albumDao.getAlbum(artistName, albumName, mbId).let {
+                        Result.success(
+                            album.copy() // TODO: copy favorite status from entity model
+                        )
+                    }
+                } catch (_: Exception) {
+                    Result.success(album)
+                }
             }
 
             is ApiResult.Error -> {

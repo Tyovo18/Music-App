@@ -13,10 +13,15 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ElevatedSuggestionChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,7 +61,9 @@ internal fun AlbumDetailScreen(
                 }
 
                 Loading -> ProgressIndicator(modifier = Modifier.padding(innerPadding))
-                is Content -> PhotoDetails(modifier = Modifier.padding(innerPadding), it)
+                is Content -> PhotoDetails(modifier = Modifier.padding(innerPadding), it) {
+                    viewModel.onClickFavorite()
+                }
             }
         }
     }
@@ -67,7 +75,8 @@ internal fun AlbumDetailScreen(
 @Composable
 private fun PhotoDetails(
     modifier: Modifier = Modifier,
-    content: Content
+    content: Content,
+    onClickFavorite: () -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -89,7 +98,14 @@ private fun PhotoDetails(
             )
         }
         Spacer(modifier = Modifier.height(Dimen.spaceL))
-        Text(text = content.albumName, style = MaterialTheme.typography.titleLarge)
+        Row {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = content.albumName,
+                style = MaterialTheme.typography.titleLarge
+            )
+            FavoriteButton(isFavorite = content.isFavorite, onClick = onClickFavorite)
+        }
         Text(text = content.artistName, style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(Dimen.spaceL))
 
@@ -138,5 +154,18 @@ internal fun Track(track: Track) {
         }
 
         Text(text = text)
+    }
+}
+
+@Composable
+internal fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick
+    ) {
+        Icon(
+            modifier = Modifier.size(40.dp),
+            imageVector = Icons.Filled.Favorite.takeIf { isFavorite } ?: Icons.Outlined.FavoriteBorder,
+            contentDescription = null,
+        )
     }
 }

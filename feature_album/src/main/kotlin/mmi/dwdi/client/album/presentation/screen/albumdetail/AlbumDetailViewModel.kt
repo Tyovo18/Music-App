@@ -18,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 internal class AlbumDetailViewModel @Inject constructor(
     private val getAlbumUseCase: GetAlbumUseCase,
+    // TODO: declare favorite album usecase
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -44,10 +45,27 @@ internal class AlbumDetailViewModel @Inject constructor(
                         coverImageUrl = album.getDefaultImageUrl() ?: "",
                         tracks = album.tracks,
                         tags = album.tags,
+                        isFavorite = false, // TODO: get favorite status from domain model
                     )
                 }.onFailure {
                     _uiStateFlow.value = UiState.Error
                 }
+        }
+    }
+
+    fun onClickFavorite() {
+        viewModelScope.launch {
+            val uiState = _uiStateFlow.value as? UiState.Content ?: return@launch
+            val isFavorite = if (uiState.isFavorite) {
+                // TODO: remove favorite album with usecase
+                false
+            } else {
+                // TODO: add favorite album with usecase
+                true
+            }
+            _uiStateFlow.value = uiState.copy(
+                isFavorite = isFavorite
+            )
         }
     }
 
@@ -59,6 +77,7 @@ internal class AlbumDetailViewModel @Inject constructor(
             val coverImageUrl: String = "",
             val tracks: List<Track>? = emptyList(),
             val tags: List<Tag>? = emptyList(),
+            val isFavorite: Boolean,
         ) : UiState
 
         data object Loading : UiState
