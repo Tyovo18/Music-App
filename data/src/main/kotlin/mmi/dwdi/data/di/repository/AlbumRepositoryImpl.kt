@@ -53,7 +53,6 @@ internal class AlbumRepositoryImpl @Inject constructor(
         artistName: String,
         albumName: String,
         mbId: String?,
-        fav: Boolean,
     ): Result<Album> =
         when (val apiResult = albumRetrofitService.getAlbumInfoAsync(artistName, albumName, mbId)) {
             is ApiResult.Success -> {
@@ -73,7 +72,7 @@ internal class AlbumRepositoryImpl @Inject constructor(
                 Timber.e(apiResult.throwable)
 
                 val album = albumDao
-                    .getAlbum(artistName, albumName, mbId, fav)
+                    .getAlbum(artistName, albumName, mbId)
                     .toDomainModel()
 
                 Result.success(album)
