@@ -1,5 +1,6 @@
 package mmi.dwdi.database.album.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
@@ -21,8 +22,7 @@ data class AlbumEntityModel(
     val images: List<ImageEntityModel> = listOf(),
     val tracks: List<TrackEntityModel>?,
     val tags: List<TagEntityModel>?,
-    val fav: Boolean,
-
+    @ColumnInfo(defaultValue = "0") val fav: Boolean,
 )
 
 fun AlbumEntityModel.toDomainModel() =
