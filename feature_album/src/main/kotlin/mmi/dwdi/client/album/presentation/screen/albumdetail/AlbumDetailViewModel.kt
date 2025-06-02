@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import mmi.dwdi.client.album.domain.usecase.GetAlbumUseCase
+import mmi.dwdi.client.album.domain.usecase.SetAlbumFavoriteUseCase
 import mmi.dwdi.client.album.presentation.navigation.AlbumRoute
 import mmi.dwdi.domain.album.model.Tag
 import mmi.dwdi.domain.album.model.Track
@@ -18,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 internal class AlbumDetailViewModel @Inject constructor(
     private val getAlbumUseCase: GetAlbumUseCase,
+    private val setAlbumFavoriteUseCase: SetAlbumFavoriteUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -36,7 +38,7 @@ internal class AlbumDetailViewModel @Inject constructor(
 
     private fun getAlbum(args: AlbumRoute.Detail) {
         viewModelScope.launch {
-            getAlbumUseCase(args.artistName, args.albumName, args.mbId, fav = false)
+            getAlbumUseCase(args.artistName, args.albumName, args.mbId)
                 .onSuccess { album ->
                     _uiStateFlow.value = UiState.Content(
                         artistName = album.artist,
@@ -44,10 +46,27 @@ internal class AlbumDetailViewModel @Inject constructor(
                         coverImageUrl = album.getDefaultImageUrl() ?: "",
                         tracks = album.tracks,
                         tags = album.tags,
+                        isFavorite = album.fav,
                     )
                 }.onFailure {
                     _uiStateFlow.value = UiState.Error
                 }
+        }
+    }
+
+    fun onClickFavorite() {
+        viewModelScope.launch {
+            val uiState = _uiStateFlow.value as? UiState.Content ?: return@launch
+            val isFavorite = !uiState.isFavorite
+            setAlbumFavoriteUseCase(
+                artistName = args.artistName,
+                albumName = args.albumName,
+                mbId = args.mbId,
+                fav = isFavorite,
+            )
+            _uiStateFlow.value = uiState.copy(
+                isFavorite = isFavorite,
+            )
         }
     }
 
@@ -59,6 +78,7 @@ internal class AlbumDetailViewModel @Inject constructor(
             val coverImageUrl: String = "",
             val tracks: List<Track>? = emptyList(),
             val tags: List<Tag>? = emptyList(),
+            val isFavorite: Boolean,
         ) : UiState
 
         data object Loading : UiState

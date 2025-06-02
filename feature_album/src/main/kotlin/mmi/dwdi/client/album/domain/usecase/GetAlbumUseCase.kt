@@ -12,6 +12,5 @@ internal class GetAlbumUseCase @Inject constructor(
         artistName: String,
         albumName: String,
         mbId: String?,
-        fav: Boolean,
-    ): Result<Album> = albumRepository.getAlbumInfo(artistName, albumName, mbId, fav)
+    ): Result<Album> = albumRepository.getAlbumInfo(artistName, albumName, mbId)
 }
