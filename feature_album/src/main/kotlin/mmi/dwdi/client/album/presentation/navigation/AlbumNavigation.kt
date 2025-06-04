@@ -4,10 +4,14 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import mmi.dwdi.client.album.presentation.screen.albumdetail.AlbumDetailScreen
 import mmi.dwdi.client.album.presentation.screen.albumlist.AlbumListScreen
+import mmi.dwdi.client.album.presentation.screen.albumsimilartracks.AlbumSimilarTracksScreen
 import mmi.dwdi.domain.album.model.Album
+import mmi.dwdi.domain.album.model.Track
 
 
 fun NavGraphBuilder.albumListScreen(navController: NavController) {
@@ -24,7 +28,19 @@ fun NavGraphBuilder.albumListScreen(navController: NavController) {
             )
         }
         composable<AlbumRoute.Detail> {
-            AlbumDetailScreen()
+            AlbumDetailScreen(
+                onTrackClick = { track, artistName ->
+                    navController.navigate(
+                        AlbumRoute.SimilarTracks(
+                            artistName = artistName,
+                            trackName = track.name,
+                        )
+                    )
+                }
+            )
+        }
+        composable<AlbumRoute.SimilarTracks> {
+            AlbumSimilarTracksScreen()
         }
     }
 }
@@ -42,6 +58,12 @@ internal sealed class AlbumRoute {
         val albumName: String,
         val mbId: String?,
     ) : AlbumRoute()
+
+    @Serializable
+    data class SimilarTracks(
+        val artistName: String,
+        val trackName: String,
+    ): AlbumRoute()
 }
 
 internal fun Album.toDetailsDestinationArgs() = AlbumRoute.Detail(

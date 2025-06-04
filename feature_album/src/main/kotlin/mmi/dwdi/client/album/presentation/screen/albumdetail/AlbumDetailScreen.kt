@@ -14,23 +14,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ElevatedSuggestionChip
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,23 +49,43 @@ import mmi.dwdi.client.album.presentation.util.TimeUtil
 import mmi.dwdi.domain.album.model.Tag
 import mmi.dwdi.domain.album.model.Track
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AlbumDetailScreen(
     viewModel: AlbumDetailViewModel = hiltViewModel(),
+    onTrackClick: (Track, String) -> Unit,
 ) {
     val uiState: UiState by viewModel.uiStateFlow.collectAsStateWithLifecycle()
 
-    Scaffold { innerPadding ->
-        uiState.let {
-            when (it) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                colors = topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                title = {
+                    Text("Album Details", style = MaterialTheme.typography.headlineLarge)
+                }
+            )
+        }
+    ) { innerPadding ->
+        uiState.let { uiState ->
+            when (uiState) {
                 Error -> {
                     //TODO: display error content
                 }
 
                 Loading -> ProgressIndicator(modifier = Modifier.padding(innerPadding))
-                is Content -> PhotoDetails(modifier = Modifier.padding(innerPadding), it) {
-                    viewModel.onClickFavorite()
-                }
+                is Content -> PhotoDetails(
+                    modifier = Modifier.padding(innerPadding),
+                    content = uiState,
+                    onClickFavorite = {
+                        viewModel.onClickFavorite()
+                    },
+                    onTrackClick = {
+                        onTrackClick(it, uiState.artistName)
+                    })
             }
         }
     }
@@ -77,10 +99,12 @@ private fun PhotoDetails(
     modifier: Modifier = Modifier,
     content: Content,
     onClickFavorite: () -> Unit,
+    onTrackClick: (Track) -> Unit,
 ) {
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimen.spaceL),
 
         ) {
         ElevatedCard(
@@ -115,9 +139,12 @@ private fun PhotoDetails(
         }
 
         if (content.tracks?.isNotEmpty() == true) {
-            Text(text = stringResource(id = R.string.tracks), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(id = R.string.tracks),
+                style = MaterialTheme.typography.titleMedium
+            )
             Spacer(modifier = Modifier.height(Dimen.spaceS))
-            Tracks(content.tracks)
+            Tracks(content.tracks, onTrackClick)
         }
     }
 }
@@ -135,15 +162,23 @@ private fun Tags(tags: List<Tag>?) {
 }
 
 @Composable
-internal fun Tracks(tracks: List<Track>?) {
+internal fun Tracks(tracks: List<Track>?, onTrackClick: (Track) -> Unit) {
     tracks?.forEach {
-        Track(it)
+        Track(
+            track = it,
+            onTrackClick = { onTrackClick(it) }
+        )
     }
 }
 
 @Composable
-internal fun Track(track: Track) {
-    Row {
+internal fun Track(
+    track: Track,
+    onTrackClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(Icons.Outlined.Star, null)
         Spacer(modifier = Modifier.width(Dimen.spaceS))
 
@@ -153,7 +188,11 @@ internal fun Track(track: Track) {
             text += " ${TimeUtil.formatTime(it)}"
         }
 
-        Text(text = text)
+        TextButton(
+            onClick = onTrackClick
+        ) {
+            Text(text = text)
+        }
     }
 }
 
@@ -164,7 +203,8 @@ internal fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             modifier = Modifier.size(40.dp),
-            imageVector = Icons.Filled.Favorite.takeIf { isFavorite } ?: Icons.Outlined.FavoriteBorder,
+            imageVector = Icons.Filled.Favorite.takeIf { isFavorite }
+                ?: Icons.Outlined.FavoriteBorder,
             contentDescription = null,
         )
     }
