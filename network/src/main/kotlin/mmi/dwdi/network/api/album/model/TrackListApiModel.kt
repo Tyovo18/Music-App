@@ -6,5 +6,5 @@ import mmi.dwdi.network.api.album.model.TrackApiModel
 
 @Serializable
 data class TrackListApiModel(
-    @SerialName("track") val track: List<TrackApiModel>,
+    @SerialName("tracks") val tracks: List<TrackApiModel>,
 )

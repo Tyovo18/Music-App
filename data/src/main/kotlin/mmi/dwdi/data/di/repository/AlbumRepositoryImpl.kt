@@ -4,6 +4,7 @@ import mmi.dwdi.database.album.AlbumDao
 import mmi.dwdi.database.album.model.toDomainModel
 import mmi.dwdi.database.album.model.toEntityModel
 import mmi.dwdi.domain.album.model.Album
+import mmi.dwdi.domain.album.model.Track
 import mmi.dwdi.domain.album.repository.AlbumRepository
 //import mmi.dwdi.domain.album.repository.AlbumRepository
 import mmi.dwdi.network.ApiResult
@@ -48,6 +49,10 @@ internal class AlbumRepositoryImpl @Inject constructor(
                 Result.success(albums)
             }
         }
+
+    override suspend fun getTracks(trackName: String, artistName: String): Result<List<Track>> {
+
+    }
 
     override suspend fun getAlbumInfo(
         artistName: String,

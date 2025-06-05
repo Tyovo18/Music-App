@@ -12,5 +12,5 @@ interface AlbumRepository {
 
     suspend fun updateAlbumFav(artistName: String, albumName: String, mbId: String?, fav: Boolean): Result<Unit>
 
-    suspend fun getTracks(phrase: String?): Result<List<Track>>
+    suspend fun getTracks(trackName: String, artistName: String): Result<List<Track>>
 }

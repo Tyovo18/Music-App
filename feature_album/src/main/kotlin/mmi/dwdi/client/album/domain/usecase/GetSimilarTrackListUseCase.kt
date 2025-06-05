@@ -8,9 +8,9 @@ internal class GetSimilarTrackListUseCase @Inject constructor(
     private val albumRepository: AlbumRepository,
 ) {
 
-    suspend operator fun invoke(query: String?): Result<List<Track>> {
+    suspend operator fun invoke(trackName: String, artistName: String): Result<List<Track>> {
         return albumRepository
-            .getTracks(query)
+            .getTracks(trackName, artistName)
             .onSuccess { tracks ->
                 tracks.filter { it.artist.name != "Bob Marley" }
             }
