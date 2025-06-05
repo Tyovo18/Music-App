@@ -50,9 +50,27 @@ internal class AlbumRepositoryImpl @Inject constructor(
             }
         }
 
-    override suspend fun getTracks(trackName: String, artistName: String): Result<List<Track>> {
+    override suspend fun getTracks(
+        trackName: String,
+        artistName: String
+    ): Result<List<Track>> =
+        when (val apiResult = albumRetrofitService.getTracksAsync(trackName, artistName)) {
+            is ApiResult.Success -> {
+                val tracks = apiResult
+                    .data
+                    .track
+                    .map { it.toDomainModel() }
+                Result.success(tracks)
+            }
+            is ApiResult.Error -> {
+                Result.failure(Exception(apiResult.message))
+            }
+            is ApiResult.Exception -> {
+                Result.failure(Exception("Unknown error occurred"))
+            }
+        }
 
-    }
+
 
     override suspend fun getAlbumInfo(
         artistName: String,

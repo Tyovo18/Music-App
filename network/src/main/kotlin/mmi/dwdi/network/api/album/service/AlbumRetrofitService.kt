@@ -2,6 +2,7 @@ package mmi.dwdi.network.api.album.service
 
 import mmi.dwdi.network.api.album.response.GetAlbumInfoResponse
 import mmi.dwdi.network.api.album.response.SearchAlbumResponse
+import mmi.dwdi.network.api.album.model.TrackListApiModel
 import mmi.dwdi.network.ApiResult
 import retrofit2.http.POST
 import retrofit2.http.Query
@@ -21,4 +22,11 @@ interface AlbumRetrofitService {
         @Query("mbid") mbId: String?,
 
     ): ApiResult<GetAlbumInfoResponse>
+
+    @POST("./?method=track.getTracks")
+    suspend fun getTracksAsync(
+        @Query("track") trackName: String,
+        @Query("artist") artistName: String,
+    ): ApiResult<TrackListApiModel>
+
 }
