@@ -85,6 +85,9 @@ private val testAlbum1 = AlbumApiModel(
             TrackApiModel(
                 name = "track-1",
                 duration = 1,
+                artist = ArtistApiModel(
+                    name = "artist-1"
+                ),
             )
         )
     ),
@@ -110,6 +113,9 @@ val testAlbum2 = AlbumApiModel(
             TrackApiModel(
                 name = "track-1",
                 duration = 1,
+                artist = ArtistApiModel(
+                    name = "artist-1"
+                ),
             )
         )
     ),
