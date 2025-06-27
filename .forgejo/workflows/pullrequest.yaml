@@ -1,7 +1,6 @@
 on:
   pull_request:
-    branches:
-      - main
+
 jobs:
   test:
     runs-on: android-36-jdk21
