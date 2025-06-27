@@ -23,7 +23,7 @@ interface AlbumRetrofitService {
 
     ): ApiResult<GetAlbumInfoResponse>
 
-    @POST("./?method=track.getTracks")
+    @POST("./?method=track.getsimilar")
     suspend fun getTracksAsync(
         @Query("track") trackName: String,
         @Query("artist") artistName: String,
