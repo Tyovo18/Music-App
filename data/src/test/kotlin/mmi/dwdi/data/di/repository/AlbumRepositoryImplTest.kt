@@ -135,10 +135,8 @@ private class FakeAlbumDao: AlbumDao {
         artistName: String,
         albumName: String,
         mbId: String?,
-        fav: Boolean,
     ): AlbumEntityModel {
         return testAlbumEntity1
-
     }
 
     override suspend fun insertAlbums(albums: List<AlbumEntityModel>) {
