@@ -62,6 +62,13 @@ private class FakeAlbumRetrofitService : AlbumRetrofitService {
         )
     }
 
+    override suspend fun getTracksAsync(
+        trackName: String,
+        artistName: String,
+    ): ApiResult<TrackListApiModel> {
+        TODO("Not yet implemented")
+    }
+
     private val testSearchAlbumResponse = ApiResult.Success(
         SearchAlbumResponse(
             results = SearchAlbumResultsApiModel(
