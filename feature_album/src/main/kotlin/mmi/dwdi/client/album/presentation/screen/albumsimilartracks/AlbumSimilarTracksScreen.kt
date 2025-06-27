@@ -32,6 +32,7 @@ import mmi.dwdi.client.album.presentation.screen.albumsimilartracks.AlbumSimilar
 import mmi.dwdi.client.album.presentation.screen.albumsimilartracks.AlbumSimilarTracksViewModel.UiState.Loading
 import mmi.dwdi.client.album.presentation.util.TimeUtil
 import mmi.dwdi.domain.album.model.Track
+import mmi.dwdi.domain.album.model.artistName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,7 +106,7 @@ internal fun Track(track: Track) {
             modifier = Modifier.padding(bottom = Dimen.spaceM)
         ) {
             Text(text = trackName)
-            Text(text = "artist name")
+            Text(text = track.artistName())
         }
     }
 }

@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import mmi.dwdi.client.album.domain.usecase.GetSimilarTrackListUseCase
 import mmi.dwdi.client.album.presentation.navigation.AlbumRoute
 import mmi.dwdi.domain.album.model.Track
 import javax.inject.Inject
@@ -16,7 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 internal class AlbumSimilarTracksViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    // TODO: Ajouter le usecase pour récupérer les morceaux similaires
+    private val getSimilarTrackListUseCase: GetSimilarTrackListUseCase,
 ) : ViewModel() {
 
     private val _uiStateFlow = MutableStateFlow<UiState>(UiState.Loading)
@@ -29,15 +30,19 @@ internal class AlbumSimilarTracksViewModel @Inject constructor(
     }
 
     fun onEnter() {
-        getSimilarTracks(args.trackName)
+        getSimilarTracks(args.trackName, args.artistName)
     }
 
-    private fun getSimilarTracks(query: String?) {
+    private fun getSimilarTracks(trackName: String, artistName: String) {
         viewModelScope.launch {
-            /* TODO: appeler le usecase des morceaux similaires içi
-                et mettre à jour le uiState :
-                _uiStateFlow.value = UiState.Content(tracks)
-             */
+            getSimilarTrackListUseCase(trackName, artistName)
+                .onSuccess { tracks ->
+                    _uiStateFlow.value = UiState.Content(
+                        tracks = tracks
+                    )
+                }.onFailure {
+                    _uiStateFlow.value = UiState.Error
+                }
         }
     }
 
