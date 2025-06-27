@@ -1,0 +1,28 @@
+name: Manual Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "v0.1.0"
+        required: true
+        type: string
+      release_notes:
+        description: "Nouvelle fonctionnalité"
+        required: true
+        type: string
+
+jobs:
+  test:
+    runs-on: android-36-jdk21
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/forgejo-release@v2.6.0
+        with:
+          direction: upload
+          url: https://my-forgejo-instance.net
+          repo: myuser/myrepo
+          token: ${{ secrets.WRITE_TOKEN_TO_MYREPO }}
+          tag: v1.0.0
+          release-dir: dist/release
+          release-notes: "MY RELEASE NOTES"
