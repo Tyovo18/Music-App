@@ -11,7 +11,7 @@ internal class GetSimilarTrackListUseCase @Inject constructor(
     suspend operator fun invoke(trackName: String, artistName: String): Result<List<Track>> {
         return albumRepository
             .getTracks(trackName, artistName)
-            .onSuccess { tracks ->
+            .map { tracks ->
                 tracks.filter { it.artist.name != artistName }
             }
     }

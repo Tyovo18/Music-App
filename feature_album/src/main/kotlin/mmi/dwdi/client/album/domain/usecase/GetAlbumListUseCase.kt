@@ -11,7 +11,7 @@ internal class GetAlbumListUseCase @Inject constructor(
     suspend operator fun invoke(query: String?): Result<List<Album>> {
         val result = albumRepository
             .searchAlbum(query)
-            .onSuccess { albums ->
+            .map { albums ->
                 albums.filter { it.getDefaultImageUrl() != null }
             }
 
