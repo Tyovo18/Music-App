@@ -58,6 +58,7 @@ internal class AlbumRepositoryImpl @Inject constructor(
             is ApiResult.Success -> {
                 val tracks = apiResult
                     .data
+                    .similarTracks
                     .track
                     .map { it.toDomainModel() }
                 Result.success(tracks)

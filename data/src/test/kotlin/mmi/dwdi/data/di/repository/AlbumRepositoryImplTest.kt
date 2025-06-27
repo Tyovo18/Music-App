@@ -6,6 +6,7 @@ import mmi.dwdi.database.album.model.*
 import mmi.dwdi.network.ApiResult
 import mmi.dwdi.network.api.album.model.*
 import mmi.dwdi.network.api.album.response.GetAlbumInfoResponse
+import mmi.dwdi.network.api.album.response.GetSimilarTracksResponse
 import mmi.dwdi.network.api.album.response.SearchAlbumResponse
 import mmi.dwdi.network.api.album.service.AlbumRetrofitService
 import kotlin.test.Test
@@ -65,7 +66,7 @@ private class FakeAlbumRetrofitService : AlbumRetrofitService {
     override suspend fun getTracksAsync(
         trackName: String,
         artistName: String,
-    ): ApiResult<TrackListApiModel> {
+    ): ApiResult<GetSimilarTracksResponse> {
         TODO("Not yet implemented")
     }
 
