@@ -12,7 +12,7 @@ internal class GetSimilarTrackListUseCase @Inject constructor(
         return albumRepository
             .getTracks(trackName, artistName)
             .onSuccess { tracks ->
-                tracks.filter { it.artist.name != "Bob Marley" }
+                tracks.filter { it.artist.name != artistName }
             }
     }
 }
